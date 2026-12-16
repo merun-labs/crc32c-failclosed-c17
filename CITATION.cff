@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this artifact or protocol, please cite it as below."
+title: "crc32c-failclosed-c17: Fail-Closed Compact Binary Framing and Multi-TU RFC 3720 CRC32C with Z3 Bounds Proofs (ZND-17)"
+version: "1.1.0"
+date-released: "2026-12-16"
+license: MIT
+repository-code: "https://github.com/merun-labs/crc32c-failclosed-c17"
+authors:
+  - family-names: "Morbeck"
+    given-names: "R."
+    affiliation: "Merun Labs, Brasília, DF, Brazil"
+    orcid: "https://orcid.org/0009-0009-8291-4263"
+keywords:
+  - CRC32C
+  - RFC 3720
+  - fail-closed parsing
+  - binary framing
+  - integer overflow
+  - Z3 SMT
+  - CPUID dispatch
+  - multi-translation-unit
+  - ISO C17
