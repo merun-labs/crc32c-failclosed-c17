@@ -1,7 +1,7 @@
-# `crc32c-failclosed-c17` — Fail-Closed Binary Framing & Multi-TU RFC 3720 `CRC32C` (`ZND-17 v1.1`)
+# `crc32c-failclosed-c17` — Fail-Closed Binary Framing & Multi-TU RFC 7143 `CRC32C` (`ZND-17 v1.2`)
 
-Reproducible, zero-dependency ISO C17 + `Z3` SMT artifact accompanying **ZND-17 (`v1.1`, ACM/IEEE/USENIX empirical standard)**:
-> *Fail-Closed Compact Binary Framing and RFC 3720 CRC32C with Z3 Bounds Proofs and Multi-TU Hardware Dispatch*  
+Reproducible, zero-dependency ISO C17 + `Z3` SMT artifact accompanying **ZND-17 (`v1.2`)**:
+> *Fail-Closed Compact Binary Framing and RFC 7143 CRC32C with Z3 Bounds Proofs and Multi-TU Hardware Dispatch*  
 > Author: **R. Morbeck** (Merun Labs, Brasília, DF, Brazil · ORCID [`0009-0009-8291-4263`](https://orcid.org/0009-0009-8291-4263))
 
 ## Companion Preprints (CC BY 4.0)
@@ -13,9 +13,9 @@ Reproducible, zero-dependency ISO C17 + `Z3` SMT artifact accompanying **ZND-17 
    - `PROOF_1_NAIVE_ADD_EXPLOIT`: **`SAT`** (`buf_len=14, payload_len=0xfffffff0` bypasses `12 + plen + 4 <= buf_len`)
    - `PROOF_2_SUBTRACTION_GUARD`: **`UNSAT`** (`0` overflow counterexamples across $2^{64}\times 2^{32}$ states)
    - `PROOF_3_COMPLETENESS`: **`UNSAT`** (`0` false rejects across all valid frames)
-2. **Multi-TU `ISA Gate v1.1` Isolation:** `tu1_crc32c_sw` certified `0 FP/DIV/CHK/EVEX` and **`0` hardware `crc32`** on both MSVC (`6/6 PASS`) and GCC (`3/3 PASS`); `2` hardware `crc32` instructions strictly isolated to `tu2_crc32c_hw`.
-3. **RFC 3720 & Adversarial Corpus:** `CRC32C("123456789") = 0xE3069283` across all 3 kernels; `5,000/5,000` valid frames accepted and `5,000/5,000` corrupted frames rejected across 5 attack classes.
-4. **Dual-Silicon Throughput (ABBA `r=15`):** **`14.85 GB/s`** (`64 B`), **`11.15 GB/s`** (`4 KiB`), and **`10.02 GB/s`** (`64 KiB`) on bare-metal Intel Arrow Lake (`5/5 PASS`, `rIQR 0.37%–1.48%`); **`10.58 GB/s`** (`64 KiB`) on AMD Zen 2.
+2. **Multi-TU `ISA Gate v1.2` Isolation:** `tu1_crc32c_sw` certified `0 FP/DIV/CHK/EVEX` and **`0` hardware `crc32`** on both MSVC (`6/6 PASS`) and GCC (`3/3 PASS`, `0.50 ms`); `2` hardware `crc32` instructions strictly isolated to `tu2_crc32c_hw`.
+3. **RFC 7143 Appendix A.4 & Deterministic Mutation Corpus:** standard CRC-32/ISCSI check value `CRC32C("123456789") = 0xE3069283` plus all 4 official 32-byte RFC 7143 Appendix A.4 vectors (`4/4 PASS`) across all 3 kernels; `5,000/5,000` valid frames accepted and `5,000/5,000` mutated frames rejected across 5 bug classes.
+4. **Dual-Host Framed Throughput (ABBA `r=15`, `(payload+16)/t`):** **`14.85–15.47 GB/s`** (`64 B`, `4.07x` over S8 / `88.8x` over bitwise), **`11.11–11.15 GB/s`** (`4 KiB`), and **`10.02–10.20 GB/s`** (`64 KiB`) on bare-metal Intel Arrow Lake (`5/5 PASS`, v1.2 `rIQR 0.16%–0.93%` in [`results/linux_arrow_lake_v12.txt`](results/linux_arrow_lake_v12.txt)); Windows Zen 2 reference run (`5/5 NOISY` under concurrent GPU load) reported separately as indicative telemetry.
 
 ## Build & Reproduce
 ```bash

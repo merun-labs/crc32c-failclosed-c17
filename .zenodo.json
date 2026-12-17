@@ -1,6 +1,6 @@
 {
-  "title": "crc32c-failclosed-c17: Fail-Closed Compact Binary Framing and Multi-TU RFC 3720 CRC32C with Z3 Bounds Proofs (ZND-17)",
-  "description": "v1.2.0 (ACM/IEEE/USENIX empirical standard) zero-dependency ISO C17 + Z3 SMT artifact accompanying ZND-17. Combines formal Z3 64-bit bit-vector proofs (1 SAT counterexample against naive addition overflow + 2 UNSAT safety/completeness proofs for subtraction-form bounds guards), 10,000 adversarial binary framing tests across 5 corruption classes, and Multi-TU CPUID-gated RFC 3720 Castagnoli CRC32C dispatch (TU1 portable Slicing-by-8 with 0 SSE4.2/VEX/EVEX vs. TU2 isolated hardware _mm_crc32_u64) validated on bare-metal Windows and Linux.",
+  "title": "crc32c-failclosed-c17: Fail-Closed Compact Binary Framing and Multi-TU RFC 7143 CRC32C with Z3 Bounds Proofs (ZND-17)",
+  "description": "v1.2.0 zero-dependency ISO C17 + Z3 SMT artifact accompanying ZND-17. Combines formal Z3 bit-vector proofs (1 SAT counterexample over 2^64 states against 32-bit naive addition wrap-around + 2 UNSAT safety/completeness proofs over 2^96 states for subtraction-form bounds guards), all four official 32-byte RFC 7143 Appendix A.4 vectors plus 0xE3069283 check value, 10,000 deterministic mutation tests across 5 bug classes, and Multi-TU CPUID-gated Castagnoli CRC32C dispatch (TU1 portable Slicing-by-8 with 0 SSE4.2/VEX/EVEX vs. TU2 isolated hardware _mm_crc32_u64).",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",
@@ -13,7 +13,7 @@
   ],
   "keywords": [
     "CRC32C",
-    "RFC 3720",
+    "RFC 7143",
     "fail-closed parsing",
     "binary framing",
     "integer overflow",

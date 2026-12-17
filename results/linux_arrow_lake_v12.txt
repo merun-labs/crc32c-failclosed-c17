@@ -1,0 +1,22 @@
+rm -f crc32c_bench *.o *.asm
+cc -O2 -std=c17 -Wall -Wextra -Werror -pthread -c tu1_crc32c_sw.c -o tu1_crc32c_sw.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -msse4.2 -pthread -c tu2_crc32c_hw.c -o tu2_crc32c_hw.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -pthread -c crc32c_bench.c -o crc32c_bench.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -pthread tu1_crc32c_sw.o tu2_crc32c_hw.o crc32c_bench.o -o crc32c_bench -lm -pthread
+./crc32c_bench
+CRC32C_FAILCLOSED v1.1 | pinned_core=2 | cpuid_sse42=1 | rounds=15
+CRC32C_CHECK=0xe3069283 RFC7143_A4=4/4_PASS | MUTATION_CORPUS valid=5000/5000 corrupt_caught=5000/5000
+FRAME 64B_slicing8_vs_bit      | base=   489.0 ns | cand=   20.6 ns ( 3.87 GB/s) | speedup= 23.67x [ 23.66,  23.70] | rIQR= 0.16% | p=6.10e-05 | d=+1.00 | PASS
+FRAME 64B_hw_vs_slicing8       | base=    21.1 ns | cand=    5.2 ns (15.47 GB/s) | speedup=  4.07x [  4.05,   4.07] | rIQR= 0.54% | p=6.10e-05 | d=+1.00 | PASS
+FRAME 4KiB_slicing8_vs_bit     | base= 25994.1 ns | cand= 1157.3 ns ( 3.55 GB/s) | speedup= 22.57x [ 22.40,  22.68] | rIQR= 0.93% | p=6.10e-05 | d=+1.00 | PASS
+FRAME 4KiB_hw_vs_slicing8      | base=  1155.5 ns | cand=  370.0 ns (11.11 GB/s) | speedup=  3.12x [  3.12,   3.13] | rIQR= 0.53% | p=6.10e-05 | d=+1.00 | PASS
+FRAME 64KiB_hw_vs_slicing8     | base= 18519.1 ns | cand= 6426.9 ns (10.20 GB/s) | speedup=  2.88x [  2.87,   2.89] | rIQR= 0.38% | p=6.10e-05 | d=+1.00 | PASS
+SINK=0x0000000000000000
+objdump -d -M intel tu1_crc32c_sw.o > tu1_crc32c_sw.asm
+objdump -d -M intel tu2_crc32c_hw.o > tu2_crc32c_hw.asm
+=== ISA GATE v1.2 AUDIT: tu1_crc32c_sw.asm ===
+Function                       |  Ins | Bytes | FP | FMA | DIV | CHK | ABI | EVEX | Gate
+crc32c_bitwise                 |   29 |   105 |  0 |   0 |   0 |   0 |   0 |    0 | PASS
+crc32c_slicing8                |  137 |   601 |  0 |   0 |   0 |   0 |   1 |    0 | PASS
+frame_parse_failclosed         |   60 |   244 |  0 |   0 |   0 |   0 |   0 |    0 | PASS
+ISA_GATE_SUMMARY file=tu1_crc32c_sw.asm funcs=3 pass=3 block=0 elapsed_ms=0.50

@@ -151,17 +151,42 @@ static size_t build_valid_frame(uint8_t *buf, uint32_t plen, uint64_t seed) {
 }
 
 static void run_adversarial_corpus(uint32_t (*crc_fn)(const uint8_t *, size_t)) {
-    /* 1. Official RFC 3720 check value: CRC32C("123456789") == 0xE3069283 */
-    const uint8_t rfc_vec[9] = { '1','2','3','4','5','6','7','8','9' };
-    uint32_t c_bw = crc32c_bitwise(rfc_vec, 9);
-    uint32_t c_s8 = crc32c_slicing8(rfc_vec, 9);
-    uint32_t c_hw = crc_fn(rfc_vec, 9);
+    /* 1a. Standard CRC-32/ISCSI check value: CRC32C("123456789") == 0xE3069283 */
+    const uint8_t chk_vec[9] = { '1','2','3','4','5','6','7','8','9' };
+    uint32_t c_bw = crc32c_bitwise(chk_vec, 9);
+    uint32_t c_s8 = crc32c_slicing8(chk_vec, 9);
+    uint32_t c_hw = crc_fn(chk_vec, 9);
     if (c_bw != 0xE3069283u || c_s8 != 0xE3069283u || c_hw != 0xE3069283u) {
-        fprintf(stderr, "RFC3720 FAIL: bw=0x%08x s8=0x%08x hw=0x%08x\n", c_bw, c_s8, c_hw);
+        fprintf(stderr, "CRC32C_CHECK FAIL: bw=0x%08x s8=0x%08x hw=0x%08x\n", c_bw, c_s8, c_hw);
         exit(2);
     }
 
-    /* 2. 10,000 adversarial framing tests (5,000 valid + 5,000 mutated/malformed) */
+    /* 1b. Official RFC 7143 Appendix A.4 (formerly RFC 3720 Appendix B.4) 32-byte vectors */
+    uint8_t v_zeros[32], v_ones[32], v_inc[32], v_dec[32];
+    for (int i = 0; i < 32; ++i) {
+        v_zeros[i] = 0x00u;
+        v_ones[i]  = 0xFFu;
+        v_inc[i]   = (uint8_t)i;
+        v_dec[i]   = (uint8_t)(31 - i);
+    }
+    const struct { const uint8_t *buf; uint32_t want; } rfc7143_vecs[4] = {
+        { v_zeros, 0x8A9136AAu }, /* wire bytes: aa 36 91 8a */
+        { v_ones,  0x62A8AB43u }, /* wire bytes: 43 ab a8 62 */
+        { v_inc,   0x46DD794Eu }, /* wire bytes: 4e 79 dd 46 */
+        { v_dec,   0x113FDB5Cu }, /* wire bytes: 5c db 3f 11 */
+    };
+    for (int i = 0; i < 4; ++i) {
+        uint32_t b = crc32c_bitwise(rfc7143_vecs[i].buf, 32);
+        uint32_t s = crc32c_slicing8(rfc7143_vecs[i].buf, 32);
+        uint32_t h = crc_fn(rfc7143_vecs[i].buf, 32);
+        if (b != rfc7143_vecs[i].want || s != rfc7143_vecs[i].want || h != rfc7143_vecs[i].want) {
+            fprintf(stderr, "RFC7143_A4[%d] FAIL: want=0x%08x bw=0x%08x s8=0x%08x hw=0x%08x\n",
+                    i, rfc7143_vecs[i].want, b, s, h);
+            exit(2);
+        }
+    }
+
+    /* 2. 10,000 deterministic mutation framing tests (5,000 valid + 5,000 mutated/malformed) */
     uint8_t buf[512];
     int valid_pass = 0, corrupt_caught = 0;
     for (int t = 0; t < 5000; ++t) {
@@ -193,8 +218,8 @@ static void run_adversarial_corpus(uint32_t (*crc_fn)(const uint8_t *, size_t)) 
             if (frame_parse_failclosed(buf, 8u, &v, crc_fn) == FRAME_ERR_SHORT_HDR) corrupt_caught++;
         }
     }
-    printf("RFC3720_CHECK bw=0x%08x s8=0x%08x hw=0x%08x | ADVERSARIAL valid=%d/5000 corrupt_caught=%d/5000\n",
-           c_bw, c_s8, c_hw, valid_pass, corrupt_caught);
+    printf("CRC32C_CHECK=0x%08x RFC7143_A4=4/4_PASS | MUTATION_CORPUS valid=%d/5000 corrupt_caught=%d/5000\n",
+           c_hw, valid_pass, corrupt_caught);
     if (valid_pass != 5000 || corrupt_caught != 5000) exit(2);
 }
 
