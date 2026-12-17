@@ -1,5 +1,10 @@
 # `crc32c-failclosed-c17` — Fail-Closed Binary Framing & Multi-TU RFC 7143 `CRC32C` (`ZND-17 v1.2`)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25341299.svg)](https://doi.org/10.5281/zenodo.25341299)
+[![Standard: ISO C17](https://img.shields.io/badge/Standard-ISO%20C17-00599C.svg)]()
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0009--8291--4263-A6CE39.svg)](https://orcid.org/0009-0009-8291-4263)
+
 Reproducible, zero-dependency ISO C17 + `Z3` SMT artifact accompanying **ZND-17 (`v1.2`)**:
 > *Fail-Closed Compact Binary Framing and RFC 7143 CRC32C with Z3 Bounds Proofs and Multi-TU Hardware Dispatch*  
 > Author: **R. Morbeck** (Merun Labs, Brasília, DF, Brazil · ORCID [`0009-0009-8291-4263`](https://orcid.org/0009-0009-8291-4263))
