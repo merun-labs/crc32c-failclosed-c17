@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this artifact or protocol, please cite it as below."
 title: "crc32c-failclosed-c17: Fail-Closed Compact Binary Framing and Multi-TU RFC 7143 CRC32C with Z3 Bounds Proofs (ZND-17)"
-version: "1.2.0"
+version: "1.3.0"
 doi: "10.5281/zenodo.25341299"
-date-released: "2026-12-17"
+date-released: "2026-12-20"
 license: MIT
 repository-code: "https://github.com/merun-labs/crc32c-failclosed-c17"
 authors:
